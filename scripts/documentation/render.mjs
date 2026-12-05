@@ -110,7 +110,10 @@ export function renderPage({
   });
   const body = renderer.render(text.replace(/^---\n[\s\S]*?\n---\n/, ""));
   const route = articleRoute(base, article.slug),
-    canonical = origin + route;
+    canonical = origin ? escapeHtml(origin + route) : "";
+  const canonicalTags = canonical
+    ? `<link rel="canonical" href="${canonical}"><meta property="og:url" content="${canonical}">`
+    : "";
   let lastGroup;
   const navigation = manifest.articles
     .map((item) => {
@@ -125,7 +128,7 @@ export function renderPage({
   const source = article.source
     ? `Source: <code>${escapeHtml(article.source)}</code>`
     : "Generated from server-owned schemas and registered operations.";
-  return `<!doctype html><html lang="en" data-appearance="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(article.title)} · Source of Truth</title><meta name="description" content="${escapeHtml(article.description)}"><meta name="robots" content="index,follow"><link rel="canonical" href="${canonical}"><meta property="og:title" content="${escapeHtml(article.title)} · Source of Truth"><meta property="og:description" content="${escapeHtml(article.description)}"><meta property="og:url" content="${canonical}"><meta property="og:type" content="article"><link rel="describedby" type="text/plain" href="${base}llms.txt"><script type="module" src="${entry}"></script></head><body data-documentation-entry><a class="docs-skip" href="#article">Skip to article</a><header class="docs-header"><a class="docs-brand" href="${base}"><strong>Source of Truth</strong><span>for Life Sciences / Developer guide</span></a><div id="docs-appearance"></div><a class="docs-open-app" href="${escapeHtml(appUrl)}">Explore the application ↗</a></header><div class="docs-layout"><aside class="docs-sidebar"><details open><summary>Documentation</summary><nav aria-label="Documentation">${navigation}</nav></details></aside><main id="article" tabindex="-1"><div class="docs-kicker">${escapeHtml(article.group)} / Developer documentation</div><article>${body}</article>${
+  return `<!doctype html><html lang="en" data-appearance="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(article.title)} · Source of Truth</title><meta name="description" content="${escapeHtml(article.description)}"><meta name="robots" content="index,follow">${canonicalTags}<meta property="og:title" content="${escapeHtml(article.title)} · Source of Truth"><meta property="og:description" content="${escapeHtml(article.description)}"><meta property="og:type" content="article"><link rel="describedby" type="text/plain" href="${base}llms.txt"><script type="module" src="${entry}"></script></head><body data-documentation-entry><a class="docs-skip" href="#article">Skip to article</a><header class="docs-header"><a class="docs-brand" href="${base}"><strong>Source of Truth</strong><span>for Life Sciences / Developer guide</span></a><div id="docs-appearance"></div><a class="docs-open-app" href="${escapeHtml(appUrl)}">Explore the application ↗</a></header><div class="docs-layout"><aside class="docs-sidebar"><details open><summary>Documentation</summary><nav aria-label="Documentation">${navigation}</nav></details></aside><main id="article" tabindex="-1"><div class="docs-kicker">${escapeHtml(article.group)} / Developer documentation</div><article>${body}</article>${
     renderer.references.size
       ? `<section class="docs-references"><h2>Repository references</h2><p>These paths identify source in the clone. They are not application routes.</p><ul>${[
           ...renderer.references,

@@ -124,8 +124,10 @@ test("schema reference agrees with both registered operation owners", async () =
 test("both production profiles have ordinary links, metadata and isolated assets", async () => {
   await buildDocumentationSite({ root, profile: "foundation" });
   const manifest = await loadManifest(root);
+  const site = JSON.parse(await readFile(join(root, ".figma/make/site.json"), "utf8"));
+  const appOrigin = site.url ? new URL(site.url).origin : "";
   for (const [directory, base, origin] of [
-    ["dist/docs", "/docs/", "https://kindlight.ai"],
+    ["dist/docs", "/docs/", appOrigin],
     ["dist-foundation", "/", "https://kindlight.foundation"],
   ]) {
     for (const article of manifest.articles) {
@@ -134,9 +136,14 @@ test("both production profiles have ordinary links, metadata and isolated assets
           "utf8",
         ),
         route = base + (article.slug ? `${article.slug}/` : "");
-      assert.ok(html.includes(`href="${origin}${route}"`));
+      if (origin) {
+        assert.ok(html.includes(`rel="canonical" href="${origin}${route}"`));
+        assert.ok(html.includes(`property="og:url" content="${origin}${route}"`));
+        assert.equal((html.match(/rel="canonical"/g) ?? []).length, 1);
+      } else {
+        assert.doesNotMatch(html, /rel="canonical"|property="og:url"/);
+      }
       assert.match(html, /data-documentation-entry/);
-      assert.equal((html.match(/rel="canonical"/g) || []).length, 1);
       assert.ok(html.includes(`href="${base}llms.txt"`));
       assert.match(html, new RegExp(`src="${base}assets/`));
       assert.doesNotMatch(html, /initial-load-bootstrap/);
@@ -173,7 +180,9 @@ test("explicit build and ordinary production entry serve exact docs routes with 
   const base = await runningServer(t, { buildFirst: true, waitMs: 10000 });
   const page = await fetch(`${base}/docs/`);
   assert.equal(page.status, 200);
-  assert.match(await page.text(), /data-documentation-entry/);
+  const html = await page.text();
+  assert.match(html, /data-documentation-entry/);
+  assert.match(html, /rel="canonical" href="https:\/\/example\.invalid\/docs\/"/);
   assert.equal(page.headers.get("cache-control"), "no-cache");
   assert.match(
     page.headers.get("content-security-policy"),

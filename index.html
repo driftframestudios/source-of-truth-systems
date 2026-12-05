@@ -13,14 +13,22 @@
         if (!(event.target instanceof HTMLScriptElement)) return;
         const showFailure = function () {
           const carrier = document.getElementById('initial-load');
-          if (carrier) carrier.dataset.phase = 'failed';
+          if (!carrier || carrier.dataset.phase !== 'waiting') return;
+          const failure = document.createElement('div');
+          failure.className = 'plate-loading__failure';
+          const message = document.createElement('p');
+          message.textContent = 'The application couldn’t load.';
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.textContent = 'Reload to try again';
+          retry.addEventListener('click', function () { location.reload(); });
+          failure.append(message, retry);
+          carrier.append(failure);
+          carrier.dataset.phase = 'failed';
         };
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showFailure, { once: true });
         else showFailure();
       }, true);
-      document.addEventListener('DOMContentLoaded', function () {
-        document.getElementById('initial-load-retry')?.addEventListener('click', function () { location.reload(); });
-      }, { once: true });
     </script>
     <style>
       html,
@@ -32,18 +40,36 @@
         height: 100%;
       }
     </style>
+    <noscript>
+      <style>
+        #initial-load, #root { display: none; }
+        .static-summary {
+          box-sizing: border-box;
+          max-width: 42rem;
+          margin-inline: auto;
+          padding: clamp(1.25rem, 5vw, 4rem);
+          font: 1rem/1.6 system-ui, sans-serif;
+        }
+        .static-summary h1 { line-height: 1.15; }
+      </style>
+    </noscript>
     <!-- figma:head-end -->
   </head>
   <body>
     <!-- figma:body-start -->
     <!-- First-paint carrier shares its composition with PlateLoading.tsx. -->
-    <div id="initial-load" class="plate-loading" data-phase="waiting" role="status">
+    <div id="initial-load" class="plate-loading" data-phase="waiting" role="status" data-nosnippet>
       <div class="plate-loading__tiles" aria-hidden="true"><i style="--cell:0"></i><i style="--cell:1"></i><i style="--cell:2"></i><i style="--cell:3"></i><i style="--cell:4"></i><i style="--cell:5"></i><i style="--cell:6"></i><i style="--cell:7"></i><i style="--cell:8"></i><i style="--cell:9"></i><i style="--cell:10"></i><i style="--cell:11"></i></div>
       <div class="plate-loading__graphic" aria-hidden="true"><div class="plate-loading__plate"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
       <p>Initializing system…</p>
-      <div class="plate-loading__failure"><p>The application couldn’t load.</p><button id="initial-load-retry" type="button">Reload to try again</button></div>
     </div>
-    <noscript><style>#initial-load { display: none; }</style><p>Enable JavaScript to explore Source of Truth for Life Sciences.</p></noscript>
+    <noscript>
+      <main class="static-summary">
+        <h1>Source of Truth for Life Sciences</h1>
+        <p>Follow a genomics sample from intake to reporting. Compare runs on a sample plate to see why a sample was rerun, what changed, and where the result came from.</p>
+        <p>Vikrant Kudesia created this project using synthetic examples. The interactive views use JavaScript. Read the <a href="/docs/">developer documentation</a> directly.</p>
+      </main>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     <!-- figma:body-end -->
