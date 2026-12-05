@@ -161,7 +161,7 @@ function canonicalOrigin(value) {
 }
 
 export function renderDocumentation({ documents, site, base = "/" }) {
-  const origin = canonicalOrigin(site.url);
+  const origin = site.url === undefined || site.url === "" ? "" : canonicalOrigin(site.url);
   const ordered = [...documents].sort((a, b) => compare(a.path, b.path));
   const included = new Map(
     ordered.map((document) => [document.path, documentAnchor(document.path)]),

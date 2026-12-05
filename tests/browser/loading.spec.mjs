@@ -66,3 +66,21 @@ test('production CSP blocks inserted script and event attributes while the app r
   await page.getByRole('button', {name:'plate',exact:true}).click();
   await expect(page.locator('[data-plate-phase]')).toBeVisible();
 });
+
+test.describe('script-disabled entry', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('shows the project summary and static docs while keeping loader copy out of view', async ({ page }) => {
+    const response = await page.goto('/');
+    expect(response.status()).toBe(200);
+    await expect(page.locator('#initial-load')).toBeHidden();
+    await expect(page.locator('#initial-load[data-nosnippet]')).toHaveCount(1);
+    await expect(page.locator('.plate-loading__failure')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Source of Truth for Life Sciences' })).toBeVisible();
+    await expect(page.getByRole('main')).toContainText('why a sample was rerun');
+    await page.getByRole('link', { name: 'developer documentation' }).click();
+    await expect(page).toHaveURL(/\/docs\/$/);
+    await expect(page.locator('main article')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Explore the application' })).toHaveAttribute('href', '/');
+  });
+});

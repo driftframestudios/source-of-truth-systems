@@ -9,6 +9,7 @@ import {
   articleRoute,
   origin,
 } from "./manifest.mjs";
+import { applicationOrigin } from "../site-metadata.mjs";
 import { renderPage } from "./render.mjs";
 import { graphqlReference } from "./reference.mjs";
 import { buildDocumentationBundle } from "../documentation-bundle.mjs";
@@ -22,10 +23,9 @@ export async function prepareDocumentation({
   if (!settings)
     throw new Error("Choose app or foundation documentation profile.");
   const site = JSON.parse(await readOwnedFile(root, ".figma/make/site.json"));
-  const docsOrigin = origin(
-      settings.origin === "site" ? site.url : settings.origin,
-    ),
-    appUrl = origin(site.url);
+  const appProfile = settings.origin === "site";
+  const docsOrigin = appProfile ? applicationOrigin(site.url) : origin(settings.origin);
+  const appUrl = appProfile ? "/" : origin(settings.applicationUrl);
   const input = join(root, ".docs-build", profile),
     output = join(root, settings.output);
   await assertBuildDirectory(root, `.docs-build/${profile}`);

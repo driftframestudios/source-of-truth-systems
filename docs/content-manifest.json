@@ -9,7 +9,8 @@
     "foundation": {
       "base": "/",
       "output": "dist-foundation",
-      "origin": "https://kindlight.foundation"
+      "origin": "https://kindlight.foundation",
+      "applicationUrl": "https://kindlight.ai"
     }
   },
   "llm": {

@@ -9,6 +9,7 @@ import {
 import path from 'node:path'
 
 import siteConfiguration from './.figma/make/site.json'
+import { applicationOrigin, shareImage } from './scripts/site-metadata.mjs'
 import packageAliases from './.figma/make/migrated-package-aliases.json'
 import userConfig from './vite.config'
 
@@ -89,7 +90,7 @@ type FigmaSiteConfiguration = {
   language?: string
   robots?: { index?: boolean }
   icons?: { icon?: string }
-  openGraph?: { image?: string }
+  openGraph?: { image?: string; imageAlt?: string }
   analytics?: { googleAnalyticsId?: string }
   customScripts?: {
     headStart?: string
@@ -106,7 +107,8 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
     value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   const title = config.title ?? 'Figma Make App'
   const description = config.description ?? ''
-  const socialImage = config.openGraph?.image ?? ''
+  const canonical = applicationOrigin(config.url)
+  const socialImage = shareImage(config.openGraph?.image, canonical)
   const language = clean(config.language) || 'en'
   const googleAnalyticsId = clean(config.analytics?.googleAnalyticsId)
   const robotsTxt = config.robots?.index === false
@@ -149,11 +151,10 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
         )
 
         const tags: HtmlTagDescriptor[] = []
-        if (config.url)
-          tags.push(
-            { tag: 'link', attrs: { rel: 'canonical', href: config.url }, injectTo: 'head' },
-            { tag: 'meta', attrs: { property: 'og:url', content: config.url }, injectTo: 'head' },
-          )
+        if (canonical)
+          tags.push({
+            tag: 'link', attrs: { rel: 'canonical', href: canonical }, injectTo: 'head',
+          })
         tags.push({
           tag: 'link',
           attrs: { rel: 'describedby', href: '/llms.txt', type: 'text/plain' },
@@ -177,36 +178,24 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
             attrs: { rel: 'icon', href: config.icons.icon },
             injectTo: 'head',
           })
-        if (title)
-          tags.push({
-            tag: 'meta',
-            attrs: { property: 'og:title', content: title },
-            injectTo: 'head',
-          })
-        if (description)
-          tags.push({
-            tag: 'meta',
-            attrs: { property: 'og:description', content: description },
-            injectTo: 'head',
-          })
-        if (socialImage)
+        if (socialImage) {
+          const shareProperties = {
+            'og:type': 'website',
+            'og:title': title,
+            'og:description': description,
+            'og:url': canonical,
+            'og:image': socialImage,
+            'og:image:alt': config.openGraph?.imageAlt,
+          }
+          for (const [property, content] of Object.entries(shareProperties)) {
+            if (content)
+              tags.push({ tag: 'meta', attrs: { property, content }, injectTo: 'head' })
+          }
           tags.push(
-            {
-              tag: 'meta',
-              attrs: { property: 'og:image', content: socialImage },
-              injectTo: 'head',
-            },
-            {
-              tag: 'meta',
-              attrs: { name: 'twitter:card', content: 'summary_large_image' },
-              injectTo: 'head',
-            },
-            {
-              tag: 'meta',
-              attrs: { name: 'twitter:image', content: socialImage },
-              injectTo: 'head',
-            },
+            { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' }, injectTo: 'head' },
+            { tag: 'meta', attrs: { name: 'twitter:image', content: socialImage }, injectTo: 'head' },
           )
+        }
         if (googleAnalyticsId) {
           tags.push(
             {
