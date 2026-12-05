@@ -124,8 +124,10 @@ test("schema reference agrees with both registered operation owners", async () =
 test("both production profiles have ordinary links, metadata and isolated assets", async () => {
   await buildDocumentationSite({ root, profile: "foundation" });
   const manifest = await loadManifest(root);
+  const site = JSON.parse(await readFile(join(root, ".figma/make/site.json"), "utf8"));
+  const appOrigin = site.url ? new URL(site.url).origin : "";
   for (const [directory, base, origin] of [
-    ["dist/docs", "/docs/", ""],
+    ["dist/docs", "/docs/", appOrigin],
     ["dist-foundation", "/", "https://kindlight.foundation"],
   ]) {
     for (const article of manifest.articles) {
