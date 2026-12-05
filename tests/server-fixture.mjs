@@ -34,6 +34,7 @@ export async function fixture(
     "serve.mjs",
     "build.mjs",
     "documentation-bundle.mjs",
+    "site-metadata.mjs",
     "database.mjs",
   ]) {
     await cp(join(repository, "scripts", file), join(root, "scripts", file));
