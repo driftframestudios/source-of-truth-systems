@@ -11,6 +11,8 @@
     "check:3d": "node scripts/check-3d-flattening.mjs",
     "typecheck": "tsc --noEmit -p .",
     "start": "node scripts/serve.mjs",
+    "aws:configure": "node scripts/plate-storage.mjs configure",
+    "aws:check": "node scripts/plate-storage.mjs check",
     "test:deployment": "node --test tests/deployment.test.mjs",
     "test:mobile": "node --test tests/corridor-gesture.test.mjs",
     "test:startup": "node --test tests/startup-bundle.test.mjs",

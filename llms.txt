@@ -13,6 +13,8 @@ This index is available in a fresh clone. Paths below are relative to the reposi
 
 ## Architecture and data
 
+- [AWS plate storage](docs/aws-plate-storage.md) and [design review](docs/aws-design-review.md) cover account configuration, read-only checks and the proposed upload path.
+
 - [Application source](src/app/README.md): Scenes, responsive layouts and state ownership.
 - [Server and data](server/README.md): GraphQL, persistence and server boundaries.
 - [Shared contracts](shared/README.md): Record and permission meaning across client and server.

@@ -14,6 +14,8 @@ Use the [complete local clone](../docs/runbooks/local-postgresql-clone.md) for a
 
 Production accepts finite registered documents. A new read belongs in the schema and approved-operation inventory, with bounds on its variables and relationships. Both direct and nested lookup paths apply canonical scope. Browser scenario selection models permissions; it does not verify a person's identity. The optional visitor workspace uses the server cookie as its sandbox authority and permits only the defined Source commands, with revision checks and exact retries.
 
+The optional [plate storage settings reader](data/plate-storage.mjs) runs through a separate [AWS check](../docs/aws-plate-storage.md). It reads a private file only when selected. The application server keeps its catalog and workspace adapters.
+
 Ordinary server startup performs no schema creation. Catalog and workspace setup are explicit operators with separate ownership markers and recovery rules. Keep database parameters in hosting secrets or an ignored local environment file, and inspect source/build artifacts before delivery. Each operation owns connection cleanup, including after a deadline returns.
 
 After building, `npm run test:graphql` exercises the real local read API. Workspace API/session tests cover their separate boundary; actual MySQL proof uses the guarded [database runner](../docs/development-automation.md), and [PostgreSQL](../docs/postgresql.md#focused-evidence) has separate opt-in populations. [Tests](../tests/README.md) explains these evidence scopes. A new host still needs a receiving deployment observation.

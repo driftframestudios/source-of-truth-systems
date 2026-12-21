@@ -12,6 +12,7 @@ Public setup and release acceptance focus on PostgreSQL and generic Node hosting
 | Node with database settings absent | Scoped GraphQL reads over the synthetic baseline; Source edits remain local to the browser session | [Server](../server/README.md) and [configuration](../server/data/connection.mjs) |
 | Optional compatibility: Node with complete MySQL settings and explicit setup | Stored Plate, well, result and file metadata; an independently installed workspace schema can retain bounded Source metadata edits | [Stored data](persistent-data.md), [visitor workspaces](visitor-workspaces.md) |
 | Node with explicit PostgreSQL settings and setup | The same stored Plate and expiring Source contracts through PostgreSQL 18 | [PostgreSQL](postgresql.md) |
+| Optional [AWS plate storage settings](aws-plate-storage.md) | Inspect S3 and DynamoDB metadata independently of the running app | [Settings reader](../server/data/plate-storage.mjs) and [CLI](../scripts/plate-storage.mjs) |
 | Incomplete settings or an unavailable configured database | A visible configuration or stored-data failure; the server preserves that failure instead of silently substituting examples | [Read API](graphql-read-api.md) and [workspace storage](workspace-storage.md) |
 
 Complete `DB_*` settings select the retained MySQL adapter. `DATABASE_PROVIDER=postgres` with complete `PG*` settings selects PostgreSQL; mixed or incomplete configuration receives an explicit error. The current Source store saves title, description and tags with revision checks, exact retry receipts and bounded history. Other accepted workflow edits retain their browser-session owners. File records describe object identities and locations; the application does not currently upload or retrieve assay binaries.
@@ -46,7 +47,7 @@ Choose the actual vocabulary, identifier mapping, provenance and validation rule
 
 Large sequence, alignment, image and report objects belong in an appropriate object store or file service. The database should retain stable object identity, version, media type, size, checksum, provenance and the governed access relationship. A storage locator is a reference, not permission to fetch the object. Resolve access at the server boundary and keep credentials and expiring signed URLs outside source fixtures, public documentation and durable audit text.
 
-The current example's object keys and file-status records support visual exploration. A real object-store integration would also need upload/download behavior, integrity verification, lifecycle handling and a receiving access-policy check. Preserve the synthetic baseline while designing that separate capability.
+The app models file availability and recovery with synthetic records. The [AWS settings check](aws-plate-storage.md) lets you validate a separate storage target in your own account. It leaves `DATABASE_PROVIDER` and the running app unchanged. See the [AWS design review](aws-design-review.md) for the proposed authorization, upload and verification path.
 
 ## Receive the persistent clone
 

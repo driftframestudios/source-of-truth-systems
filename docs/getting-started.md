@@ -24,6 +24,8 @@ node scripts/clone.mjs up
 
 [Local clone operations](runbooks/local-postgresql-clone.md) covers readiness, separate Docker contexts, two clones, backups, restore, reset and an existing native PostgreSQL server. [Database choices](database-choices.md) explains the storage decision and extension options.
 
+For a separate storage check, [configure your own AWS bucket and table](aws-plate-storage.md). The local example keeps its current database.
+
 ## Start the local interface
 
 Install Node **22.15 or newer within 22.x** and pnpm **10.34.3**. [package.json](../package.json) and [.mise.toml](../.mise.toml) declare the supported toolchain. From the clone's root:

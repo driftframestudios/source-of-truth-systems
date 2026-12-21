@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 970" width="840" height="970" role="img" aria-labelledby="flow-title flow-desc">
+  <title id="flow-title">Reference architecture for a verified attachment</title>
+  <desc id="flow-desc">Cognito authenticates the browser. The API checks grants. A Viewer refusal ends before storage. An authorized operator writes bytes to S3 and commits a receipt and outbox event. The stream relay queues verification. A worker verifies the bytes and records completion.</desc>
+  <defs>
+    <pattern id="flow-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#18365a" opacity=".11"/></pattern>
+    <marker id="flow-arrow" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#2350c5"/></marker>
+    <style>
+      text {font: 19px system-ui, sans-serif; fill:#16365b}
+      .eyebrow {font: bold 16px ui-monospace, monospace; letter-spacing:1.4px; fill:#2049ae}
+      .headline {font-size:32px;font-weight:740;letter-spacing:-.7px}
+      .label {font-size:22px;font-weight:700}
+      .mono {font: 18px ui-monospace, monospace}
+      .white {fill:#fff}
+      .direction {stroke:#2350c5;stroke-width:2.5;fill:none;marker-end:url(#flow-arrow)}
+    </style>
+  </defs>
+  <rect width="840" height="970" rx="22" fill="#fffaf2"/>
+  <rect width="840" height="970" rx="22" fill="url(#flow-dots)"/>
+  <path d="M38 33h32" stroke="#2754cc" stroke-width="5"/>
+  <text x="84" y="39" class="eyebrow">02   /   REFERENCE DESIGN     ·     FUTURE INTEGRATION</text>
+  <text x="38" y="87" class="headline">Follow one file from request to verification</text>
+  <g id="flow-identity" role="group" aria-label="Identity and policy">
+    <rect x="38" y="115" width="340" height="112" rx="14" fill="#fff" stroke="#16365b" stroke-width="1.4"/>
+    <text x="60" y="150" class="eyebrow">01    SIGN IN</text>
+    <text x="60" y="188" class="label">Cognito + local relay</text>
+    <text x="60" y="214">Keep tokens on the server.</text>
+    <path d="M379 171H455" class="direction"/>
+    <rect x="462" y="115" width="340" height="112" rx="14" fill="#cfe7f7" stroke="#16365b" stroke-width="1.4"/>
+    <text x="482" y="150" class="eyebrow">02    AUTHORIZE</text>
+    <text x="482" y="188" class="label">API Gateway + Lambda</text>
+    <text x="482" y="214">Check token and specimen.</text>
+    <path d="M632 228V251H208V276" class="direction"/>
+    <path d="M632 228V276" class="direction"/>
+  </g>
+  <g id="flow-decision" role="group" aria-label="Role decision">
+    <rect x="38" y="283" width="340" height="110" rx="14" fill="#ffdcd3" stroke="#16365b" stroke-width="1.4"/>
+    <text x="60" y="317" class="eyebrow">VIEWER   /   403</text>
+    <text x="60" y="352" class="label">Refuse the upload</text>
+    <text x="60" y="380">No object or receipt created.</text>
+    <rect x="462" y="283" width="340" height="110" rx="14" fill="#d9efea" stroke="#16365b" stroke-width="1.4"/>
+    <text x="482" y="317" class="eyebrow">LAB OPERATOR   /   ALLOW</text>
+    <text x="482" y="352" class="label">Accept the exact fixture</text>
+    <text x="482" y="380">Keep one operation ID.</text>
+    <path d="M632 394V418H208V443" class="direction"/>
+  </g>
+  <g id="flow-persist" role="group" aria-label="Private object and receipt">
+    <rect x="38" y="450" width="340" height="123" rx="14" fill="#fff" stroke="#16365b" stroke-width="1.4"/>
+    <text x="60" y="484" class="eyebrow">03    S3</text>
+    <text x="60" y="521" class="label">Write private bytes</text>
+    <text x="60" y="551">Require a new object key.</text>
+    <path d="M379 512H455" class="direction"/>
+    <rect x="462" y="450" width="340" height="123" rx="14" fill="#fff" stroke="#16365b" stroke-width="1.4"/>
+    <text x="482" y="484" class="eyebrow">04    DYNAMODB</text>
+    <text x="482" y="521" class="label">Commit a pair</text>
+    <text x="482" y="551">Receipt + pending event</text>
+    <path d="M632 574V600H208V624" class="direction"/>
+  </g>
+  <g id="flow-delivery" role="group" aria-label="Asynchronous delivery">
+    <rect x="38" y="631" width="340" height="128" rx="14" fill="#cfe7f7" stroke="#16365b" stroke-width="1.4"/>
+    <text x="60" y="666" class="eyebrow">05    STREAM → RELAY</text>
+    <text x="60" y="704" class="label">Send to SQS</text>
+    <text x="60" y="737">Run and operation IDs only</text>
+    <path d="M379 695H455" class="direction"/>
+    <rect x="462" y="631" width="340" height="128" rx="14" fill="#cfe7f7" stroke="#16365b" stroke-width="1.4"/>
+    <text x="482" y="666" class="eyebrow">06    LAMBDA WORKER</text>
+    <text x="482" y="704" class="label">Read S3 and compare</text>
+    <text x="482" y="737">Verify length and checksum.</text>
+    <path d="M632 760V802" class="direction"/>
+  </g>
+  <g id="flow-evidence" role="group" aria-label="Completion and evidence">
+    <rect x="38" y="809" width="764" height="129" rx="14" fill="#17345f" stroke="#16365b" stroke-width="1.4"/>
+    <text x="60" y="845" class="eyebrow white">07    CONFIRM THE SAME OPERATION</text>
+    <text x="60" y="881" class="label white">DynamoDB records the first verification time.</text>
+    <text x="60" y="913" class="white">CloudWatch shows reported outcomes, retries and delivery delays.</text>
+  </g>
+</svg>

@@ -154,6 +154,16 @@ h4 {
 p {
   margin: 0 0 20px;
 }
+.docs-diagram {
+  display: block;
+  font-size: 14px;
+}
+.docs-diagram img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 8px;
+}
 article > p:first-of-type {
   font-size: 18px;
   color: var(--sot-shell-secondary);
