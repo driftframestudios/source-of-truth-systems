@@ -12,11 +12,22 @@ From the clone root, use Node 22.15 or newer within 22.x. Install [AWS CLI v2](h
 
 You can use existing resources in one account and Region. Choose a general purpose S3 bucket with all four bucket-level Block Public Access settings enabled and an active DynamoDB table with string partition key `pk` and string sort key `sk`.
 
-**Starting empty?** Review [the optional CloudFormation template](../cloud/plate-storage/storage.json) in the clone. The file is `cloud/plate-storage/storage.json`. Review [S3](https://aws.amazon.com/s3/pricing/) and [DynamoDB](https://aws.amazon.com/dynamodb/pricing/) charges and credit eligibility first. The template uses on-demand billing for the table. The CLI commands below create no cloud resources.
+**Starting empty?** Review the [optional CloudFormation template](https://github.com/driftframestudios/source-of-truth-systems/blob/6fe2f369e20eee36d34f7432ec3c406aad16ab04/cloud/plate-storage/storage.json) and confirm [S3](https://aws.amazon.com/s3/pricing/) and [DynamoDB](https://aws.amazon.com/dynamodb/pricing/) charges and credit eligibility. The table uses on-demand billing.
 
-1. In your chosen Region, open CloudFormation and choose **Create stack → With new resources**. Upload the template file, name the stack and review both resources before submitting.
+To [validate the template](https://docs.aws.amazon.com/cli/latest/reference/cloudformation/validate-template.html) before deploying, use a profile with `cloudformation:ValidateTemplate` permission. From the clone root, substitute your profile and Region. This optional check sends the template to AWS and creates no resources.
+
+```sh
+aws cloudformation validate-template \
+  --profile your-profile --region us-east-2 \
+  --template-body file://cloud/plate-storage/storage.json
+```
+
+**Create the resources only if needed.** Use a deployment role authorized to create the stack, bucket and table.
+
+1. In your chosen Region, open CloudFormation and choose **Create stack → With new resources**. Upload `cloud/plate-storage/storage.json`, name the stack and review both resources before submitting.
 2. After `CREATE_COMPLETE`, find `BucketName` and `TableName` in **Outputs**. Use these names only in your private settings. The template creates an empty bucket and table. Both persist after stack deletion or replacement.
-3. For the check, give the profile `s3:GetBucketLocation` and `s3:GetBucketPublicAccessBlock` on that bucket and `dynamodb:DescribeTable` on that table. The check also calls [STS GetCallerIdentity](https://docs.aws.amazon.com/cli/latest/reference/sts/get-caller-identity.html). Keep deployment privileges separate.
+
+For the read-only storage check, give the profile `s3:GetBucketLocation` and `s3:GetBucketPublicAccessBlock` on that bucket and `dynamodb:DescribeTable` on that table. The check also calls [STS GetCallerIdentity](https://docs.aws.amazon.com/cli/latest/reference/sts/get-caller-identity.html). Keep deployment privileges separate.
 
 ## Configure the file
 
