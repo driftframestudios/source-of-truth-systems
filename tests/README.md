@@ -17,6 +17,7 @@ Read the selected test's setup before substituting another file. Some tests load
 | Changed owner | Useful check | Prerequisite / scope |
 | --- | --- | --- |
 | Shared types or literal CSS 3D carrier | `npm run typecheck`; `npm run check:3d` | Installed dependencies; the 3D guard observes known literal styles |
+| [AWS storage settings](../docs/aws-plate-storage.md) | `node --test tests/plate-storage.test.mjs` | Node 22, temporary settings and a simulated CLI. Use the guide for a separate read-only account check. |
 | Read API or HTTP serving | `npm run test:graphql`; `npm run test:deployment` | `npm run build`; actual local server tests |
 | Entry points or dependency loading | `npm run test:startup` | Fresh production build; emitted files and initial-JavaScript budget |
 | Named state/command owner | Matching `*.test.mjs` | Read its setup; add a case for the consequential acceptance/refusal/recovery fault |

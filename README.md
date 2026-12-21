@@ -63,6 +63,7 @@ For interface-only exploration or hot reload, install pnpm **10.34.3**, run `pnp
 | Explore the app or troubleshoot local startup | [Getting started](docs/getting-started.md) |
 | Understand state, scenes and retained edits | [Application source](src/app/README.md) |
 | Choose persistence or understand database trade-offs | [Database choices](docs/database-choices.md): PostgreSQL, bundled examples and optional specialist stores |
+| Check a bucket and table in my AWS account | [Configure plate storage](docs/aws-plate-storage.md) · [Review the design](docs/aws-design-review.md) |
 | Inspect GraphQL or the current stored-data contracts | [Server and data](server/README.md) |
 | Deploy the example | [Node hosting](docs/deployment.md) |
 | Make a focused change | [Contributing](CONTRIBUTING.md) and [test selection](tests/README.md) |

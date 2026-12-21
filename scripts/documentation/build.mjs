@@ -32,6 +32,7 @@ export async function prepareDocumentation({
   await assertBuildDirectory(root, settings.output);
   await rm(input, { recursive: true, force: true });
   await mkdir(input, { recursive: true });
+  const diagrams = new Set();
   const routes = [],
     generatedDocuments = [];
   for (const article of manifest.articles) {
@@ -58,6 +59,7 @@ export async function prepareDocumentation({
         origin: docsOrigin,
         appUrl,
         entry,
+        onDiagram: (path) => diagrams.add(path),
       }),
     );
     routes.push({
@@ -75,6 +77,7 @@ export async function prepareDocumentation({
     base: settings.base,
     routes,
     origin: docsOrigin,
+    diagrams,
     generatedDocuments,
   };
 }
@@ -108,6 +111,13 @@ export async function buildDocumentationSite({
   const result = build();
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error("Documentation build failed.");
+  for (const path of settings.diagrams) {
+    const svg = await readOwnedFile(root, `docs/${path}`);
+    await assertBuildDirectory(settings.output, dirname(path));
+    const target = join(settings.output, path);
+    await mkdir(dirname(target), { recursive: true });
+    await writeFile(target, svg, { flag: "wx" });
+  }
   await buildDocumentationBundle({
     root,
     output: settings.output,

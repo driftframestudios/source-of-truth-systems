@@ -16,6 +16,12 @@ Add one unique slug, source, title, description and navigation group to the mani
 
 The build-time Markdown renderer keeps raw HTML as text and admits ordinary HTTP(S), mail and owned document links. It renders fenced code as escaped text. Authors use Markdown instead of executable MDX. The article is complete HTML before JavaScript starts; a separate React entry mounts only the existing ThemeProvider and appearance selector. App, scene fixtures, session owners and GraphQL clients remain outside that entry.
 
+## Include an AWS diagram
+
+Use a standalone Markdown image with descriptive alt text. [The renderer](../../scripts/documentation/render.mjs) pairs `docs/aws-plate-storage.md` with `images/aws/account-setup.svg` and `docs/aws-design-review.md` with `images/aws/verification-flow.svg`. Both builds copy only referenced diagrams from those pairs. Each image scales to the article width and links to the same local SVG at full size. Other Markdown images display their alt text.
+
+Review each SVG as a standalone document before publishing it. Keep the diagram self-contained with local shapes and text. Exclude scripts, event handlers, external resources and embedded HTML.
+
 ## Keep the graph reference authoritative
 
 `server/graphql/schema.graphql` and `server/workspaces/schema.graphql` own the schemas. Their operation registries validate the approved source documents and compute hashes from the exact original bytes. The documentation generator uses those owners to produce the reference and LLM companion. Readers can copy an approved hash and supply its declared variables; these pages execute no API requests or mutations. Production operation admission and the local-only explorer remain unchanged.

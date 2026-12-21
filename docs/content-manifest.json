@@ -45,6 +45,13 @@
       "group": "Start"
     },
     {
+      "slug": "aws-plate-storage",
+      "source": "docs/aws-plate-storage.md",
+      "title": "Check your AWS storage",
+      "description": "Configure your own AWS profile, private S3 bucket and DynamoDB ledger. Check metadata without uploading a file.",
+      "group": "Start"
+    },
+    {
       "slug": "deployment",
       "source": "docs/deployment.md",
       "title": "Deploy the application",
@@ -57,6 +64,13 @@
       "title": "Understand the examples",
       "description": "Read how synthetic records, supplied findings and scenario permissions support exploration.",
       "group": "Start"
+    },
+    {
+      "slug": "aws-design-review",
+      "source": "docs/aws-design-review.md",
+      "title": "Review the AWS design",
+      "description": "Trace identity, a refusal, storage and asynchronous verification in the reference design.",
+      "group": "Architecture"
     },
     {
       "slug": "contracts",

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 800" width="840" height="800" role="img" aria-labelledby="setup-title setup-desc">
+  <title id="setup-title">Account setup and read-only checks</title>
+  <desc id="setup-desc">Choose a CLI profile and create a private settings file. Validate the file offline. The live check matches the caller account first, then checks the private bucket and table metadata. Mismatches stop the check.</desc>
+  <defs>
+    <pattern id="setup-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#18365a" opacity=".11"/></pattern>
+    <marker id="setup-arrow" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#2350c5"/></marker>
+    <style>
+      text {font: 19px system-ui, sans-serif; fill:#16365b}
+      .eyebrow {font: bold 16px ui-monospace, monospace; letter-spacing:1.4px; fill:#2049ae}
+      .headline {font-size:32px;font-weight:740;letter-spacing:-.7px}
+      .label {font-size:22px;font-weight:700}
+      .mono {font: 18px ui-monospace, monospace}
+      .white {fill:#fff}
+      .direction {stroke:#2350c5;stroke-width:2.5;fill:none;marker-end:url(#setup-arrow)}
+    </style>
+  </defs>
+  <rect width="840" height="800" rx="22" fill="#fffaf2"/>
+  <rect width="840" height="800" rx="22" fill="url(#setup-dots)"/>
+  <path d="M38 33h32" stroke="#2754cc" stroke-width="5"/>
+  <text x="84" y="39" class="eyebrow">01   /   CONFIGURATION     ·     AVAILABLE IN THIS CLONE</text>
+  <text x="38" y="87" class="headline">Check the storage in your AWS account</text>
+  <g id="setup-local" role="group" aria-label="Local configuration">
+    <rect x="38" y="116" width="356" height="147" rx="14" fill="#fff" stroke="#16365b" stroke-width="1.4"/>
+    <text x="59" y="149" class="eyebrow">01    YOUR COMPUTER</text>
+    <text x="59" y="186" class="label">AWS CLI profile</text>
+    <text x="59" y="218">Sign in to your account.</text>
+    <text x="59" y="244">Keep credentials in the CLI.</text>
+    <rect x="446" y="116" width="356" height="147" rx="14" fill="#fff" stroke="#16365b" stroke-width="1.4"/>
+    <text x="467" y="149" class="eyebrow">02    LOCAL SETTINGS</text>
+    <text x="467" y="186" class="mono">npm run aws:configure</text>
+    <text x="467" y="218">Fill in the profile, account ID,</text>
+    <text x="467" y="244">region, bucket and table.</text>
+    <path d="M395 188H439" class="direction"/>
+    <path d="M624 264V298" class="direction"/>
+  </g>
+  <g id="setup-offline" role="group" aria-label="Offline check">
+    <rect x="38" y="305" width="764" height="90" rx="14" fill="#d9efea" stroke="#16365b" stroke-width="1.4"/>
+    <text x="59" y="341" class="eyebrow">03    OFFLINE</text>
+    <text x="59" y="372" class="mono">npm run aws:check -- --offline</text>
+    <text x="463" y="342">Check fields and file access.</text>
+    <text x="463" y="371">No network connection needed.</text>
+    <path d="M420 396V449" class="direction"/>
+    <text x="438" y="432" class="mono">npm run aws:check</text>
+  </g>
+  <g id="setup-live" role="group" aria-label="Read-only checks">
+    <rect x="38" y="456" width="764" height="88" rx="14" fill="#cfe7f7" stroke="#16365b" stroke-width="1.4"/>
+    <text x="59" y="491" class="eyebrow">04    AWS STS</text>
+    <text x="59" y="521" class="label">Does the caller match the account ID? Stop if the accounts differ.</text>
+    <path d="M420 545V565H216V585" class="direction"/>
+    <path d="M420 545V565H624V585" class="direction"/>
+    <rect x="38" y="592" width="356" height="116" rx="14" fill="#fff" stroke="#16365b" stroke-width="1.4"/>
+    <text x="59" y="627" class="label">Amazon S3</text>
+    <text x="59" y="659">Expected owner and region</text>
+    <text x="59" y="686">All four public blocks enabled</text>
+    <rect x="446" y="592" width="356" height="116" rx="14" fill="#fff" stroke="#16365b" stroke-width="1.4"/>
+    <text x="467" y="627" class="label">Amazon DynamoDB</text>
+    <text x="467" y="659">Active table in this account</text>
+    <text x="467" y="686">String keys · pk and sk</text>
+  </g>
+  <g id="setup-scope" role="group" aria-label="Result">
+    <rect x="38" y="734" width="764" height="46" rx="14" fill="#17345f" stroke="#16365b" stroke-width="1.4"/>
+    <text x="59" y="764" class="white">Result    /    Storage metadata checked. App data stays where it is.</text>
+  </g>
+</svg>

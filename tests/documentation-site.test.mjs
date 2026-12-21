@@ -56,6 +56,49 @@ test("Markdown remains inert and links only to admitted destinations", () => {
   assert.ok(renderer.references.has("server/private.mjs"));
 });
 
+const diagrams = [
+  ["docs/aws-plate-storage.md", "images/aws/account-setup.svg"],
+  ["docs/aws-design-review.md", "images/aws/verification-flow.svg"],
+];
+
+test("only the two reviewed diagrams render in their own articles", () => {
+  for (const base of ["/", "/docs/"]) {
+    for (const [source, path] of diagrams) {
+      const seen = [];
+      const { render } = createMarkdownRenderer({
+        articles: [],
+        base,
+        source,
+        onDiagram: (name) => seen.push(name),
+      });
+      const html = render('![Flow "A" & B](' + path + ")");
+      assert.ok(html.includes('href="' + base + path + '"'));
+      assert.ok(html.includes('src="' + base + path + '"'));
+      assert.match(html, /alt="Flow &quot;A&quot; &amp; B"/);
+      assert.match(html, /Open full-size diagram/);
+
+      const excluded = [
+        "https://example.invalid/" + path,
+        "//example.invalid/" + path,
+        "images/aws/other.svg",
+        "../" + path,
+        path + "?query",
+        "images/readme/desktop-corridor.png",
+        "data:image/png;base64,AA==",
+        ...diagrams.map(([, name]) => name).filter((name) => name !== path),
+      ];
+      for (const name of excluded) {
+        const result = render("![Caption](" + name + ")");
+        assert.match(result, /Caption/);
+        assert.doesNotMatch(result, /<img|href=/);
+      }
+      assert.doesNotMatch(render("![](" + path + ")"), /<img/);
+      assert.doesNotMatch(render("[![Nested](" + path + ")](#x)"), /<img/);
+      assert.deepEqual(seen, [path]);
+    }
+  }
+});
+
 test("manifest and source admission reject duplicate routes and symlinks", async (t) => {
   const manifest = await loadManifest(root);
   assert.throws(() =>
@@ -148,6 +191,25 @@ test("both production profiles have ordinary links, metadata and isolated assets
       assert.match(html, new RegExp(`src="${base}assets/`));
       assert.doesNotMatch(html, /initial-load-bootstrap/);
     }
+    for (const [source, path] of diagrams) {
+      const article = manifest.articles.find((item) => item.source === source);
+      assert.ok(article, source);
+      const html = await readFile(
+        join(root, directory, article.slug, "index.html"),
+        "utf8",
+      );
+      assert.ok(html.includes('href="' + base + path + '"'));
+      assert.ok(html.includes('src="' + base + path + '"'));
+      assert.match(html, /<img\b[^>]*\balt="[^"]+"/);
+      assert.deepEqual(
+        await readFile(join(root, directory, path)),
+        await readFile(join(root, "docs", path)),
+      );
+    }
+    await assert.rejects(
+      readFile(join(root, directory, "images/readme/desktop-corridor.png")),
+      { code: "ENOENT" },
+    );
     const graph = JSON.parse(
       await readFile(join(root, directory, "module-graph.json"), "utf8"),
     );

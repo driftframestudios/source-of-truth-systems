@@ -14,7 +14,13 @@ export const headingId = (value) =>
     .replace(/[^\p{L}\p{N}\s-]/gu, "")
     .trim()
     .replace(/\s+/g, "-") || "section";
-export function createMarkdownRenderer({ articles, documents, base, source }) {
+const articleDiagrams = new Map([
+  ["docs/aws-plate-storage.md", "images/aws/account-setup.svg"],
+  ["docs/aws-design-review.md", "images/aws/verification-flow.svg"],
+]);
+
+export function createMarkdownRenderer({ articles, base, source, onDiagram }) {
+  const diagram = articleDiagrams.get(source);
   const routes = new Map(
     articles.map((article) => [
       articleSource(article),
@@ -56,6 +62,13 @@ export function createMarkdownRenderer({ articles, documents, base, source }) {
     linkify: false,
     typographer: false,
   });
+  md.renderer.rules.docs_diagram = (tokens, index) => {
+    // The build copies this one file for the image and its full-size link.
+    // Keep Vite from rewriting the image URL independently.
+    const url = escapeHtml(base + diagram);
+    onDiagram?.(diagram);
+    return `<a class="docs-diagram" href="${url}"><img vite-ignore src="${url}" alt="${escapeHtml(tokens[index].content)}">Open full-size diagram</a>`;
+  };
   md.core.ruler.push("owned-links", (state) => {
     const ids = new Map();
     for (let index = 0; index < state.tokens.length; index++) {
@@ -84,6 +97,15 @@ export function createMarkdownRenderer({ articles, documents, base, source }) {
         } else if (child.type === "link_close" && !stack.pop())
           child.tag = "span";
         if (child.type === "image") {
+          if (
+            diagram &&
+            !stack.length &&
+            child.attrGet("src") === diagram &&
+            child.content.trim()
+          ) {
+            child.type = "docs_diagram";
+            continue;
+          }
           child.type = "text";
           child.content = child.content || "Image reference";
           child.children = null;
@@ -102,11 +124,13 @@ export function renderPage({
   origin,
   appUrl,
   entry,
+  onDiagram,
 }) {
   const renderer = createMarkdownRenderer({
     articles: manifest.articles,
     base,
     source: articleSource(article),
+    onDiagram,
   });
   const body = renderer.render(text.replace(/^---\n[\s\S]*?\n---\n/, ""));
   const route = articleRoute(base, article.slug),

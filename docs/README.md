@@ -7,6 +7,7 @@ Use the application to explore synthetic life sciences workflows, then follow th
 - [Getting started](getting-started.md): local example, a sample walkthrough, Node API and one focused test.
 - [Fixture provenance](fixture-provenance.md): synthetic records, supplied findings and scenario-policy boundaries.
 - [Database choices](database-choices.md): supported PostgreSQL and bundled examples, with retained MySQL compatibility, plus optional graph/RDF/object-store extensions.
+- [AWS plate storage](aws-plate-storage.md) covers setup, read-only checks and cleanup in your account. The [design review](aws-design-review.md) traces a proposed upload through verification.
 - [Local PostgreSQL clone](runbooks/local-postgresql-clone.md): start, stop, backup, restore and reset an isolated persistent example.
 - [PostgreSQL](postgresql.md): server configuration, explicit schema/seed ownership, bounded transactions and recovery.
 - [Deployment](deployment.md): ordinary Node serving, isolated PostgreSQL, bundled examples and the Figma Make adapter.
